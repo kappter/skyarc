@@ -23,21 +23,7 @@ const deepObjects=[
  {id:'horsehead',name:'Horsehead Nebula',group:'Nebulae',ra:5.85,dec:-2.45,color:'#b4a0ff'},
  {id:'tarantula',name:'Tarantula Nebula',group:'Nebulae',ra:5.65,dec:-69.1,color:'#f18b9e'}
 ];
-const skyConstellations=[
- {id:'libra',name:'Libra',color:'#a8e0d0',stars:[[14.848,-16.042],[15.283,-9.383],[15.592,-14.789],[15.644,-29.778]],edges:[[0,1],[1,2],[2,0],[2,3]]},
- {id:'orion',name:'Orion',color:'#75d5e9',stars:[[5.92,7.4],[5.42,6.3],[5.53,-.3],[5.60,-1.2],[5.68,-1.9],[5.80,-9.7],[5.24,-8.2],[5.58,-5.4]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[2,7]]},
- {id:'ursa',name:'Ursa Major · Big Dipper',color:'#a9c0ff',stars:[[11.06,61.75],[11.03,56.38],[11.90,53.69],[12.26,57.03],[12.90,55.96],[13.40,54.93],[13.79,49.31]],edges:[[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]]},
- {id:'cassiopeia',name:'Cassiopeia',color:'#f2b6d8',stars:[[.15,59.15],[.68,56.5],[.95,60.7],[1.43,60.2],[1.91,63.7]],edges:[[0,1],[1,2],[2,3],[3,4]]},
- {id:'scorpius',name:'Scorpius',color:'#ff927e',stars:[[16.09,-22.62],[16.01,-22.62],[16.49,-26.43],[16.84,-34.29],[16.91,-37.1],[16.90,-42.36],[17.56,-37.1]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6]]},
- {id:'leo',name:'Leo',color:'#ffd16a',stars:[[10.14,11.97],[10.33,19.84],[10.14,11.97],[11.24,15.43],[11.82,14.57],[11.24,20.52],[9.88,26.0]],edges:[[0,1],[1,6],[0,2],[2,3],[3,4],[4,5]]},
- {id:'cygnus',name:'Cygnus · Northern Cross',color:'#91d9ff',stars:[[20.69,45.28],[20.37,40.26],[19.51,27.96],[19.75,45.13],[19.94,35.08]],edges:[[0,1],[1,2],[3,1],[1,4]]},
- {id:'lyra',name:'Lyra',color:'#d2aaff',stars:[[18.62,38.78],[18.83,36.9],[18.91,36.9],[18.98,32.69],[18.87,33.36]],edges:[[0,1],[1,2],[2,3],[3,4],[4,0]]},
- {id:'taurus',name:'Taurus',color:'#ffca85',stars:[[5.44,28.61],[4.48,15.96],[4.6,16.51],[4.33,15.63],[3.79,24.11],[4.48,19.18],[3.79,24.11]],edges:[[0,1],[1,2],[2,3],[3,4],[2,5]]},
- {id:'gemini',name:'Gemini',color:'#9ee5bf',stars:[[7.58,31.89],[7.34,21.98],[6.63,16.4],[6.25,22.51],[7.76,28.03],[6.73,25.13]],edges:[[0,1],[1,2],[2,3],[4,5],[5,1]]},
- {id:'canis',name:'Canis Major',color:'#f4a778',stars:[[6.75,-16.72],[6.38,-17.96],[7.14,-26.39],[6.98,-28.97],[6.98,-29.3]],edges:[[0,1],[1,2],[2,3],[3,4]]},
- {id:'sagittarius',name:'Sagittarius',color:'#d6c780',stars:[[18.47,-25.42],[18.92,-26.3],[19.04,-29.88],[18.40,-34.38],[18.35,-29.83],[18.76,-26.99]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,1]]},
- {id:'crux',name:'Crux · Southern Cross',color:'#a3d9ff',stars:[[12.52,-57.11],[12.44,-63.1],[12.25,-58.75],[12.34,-60.4]],edges:[[0,1],[2,1],[1,3]]}
-];
+const skyConstellations=SkyFigures.figures;
 function localSidereal(s){return (Astronomy.SiderealTime(SkyCalc.date(s))+s.lon/15+24)%24;}
 function horizontal(ra,dec,s){return SkyCalc.fixed(ra,dec,s);}
 function buildSkyLayers(){
@@ -46,10 +32,12 @@ function buildSkyLayers(){
  {name:'Milky Way center',items:deepObjects.filter(o=>o.group==='Milky Way center').map(o=>({id:o.id,name:o.name,color:o.color,checked:true}))},
  {name:'Galaxies',items:deepObjects.filter(o=>o.group==='Galaxies').map(o=>({id:o.id,name:o.name,color:o.color,checked:false}))},
  {name:'Nebulae · gas clouds',items:deepObjects.filter(o=>o.group==='Nebulae').map(o=>({id:o.id,name:o.name,color:o.color,checked:false}))}];
- $('layer-groups').innerHTML=groups.map(g=>'<div class="layer-group"><h3>'+g.name+'</h3><div class="layer-items">'+g.items.map(o=>'<label class="layer-item"><input type="checkbox" data-layer="'+o.id+'" '+(o.checked?'checked':'')+'><span class="layer-dot" style="background:'+o.color+'"></span><span>'+o.name+'</span></label>').join('')+'</div></div>').join('');
+ $('layer-groups').innerHTML=groups.map(g=>'<div class="layer-group"><h3>'+g.name+'</h3>'+(g.name==='Constellations'?'<div class="constellation-controls"><label class="layer-item"><input type="checkbox" id="moon-constellation" checked> Highlight Moon’s constellation</label><label class="layer-item"><input type="checkbox" id="all-constellations"> Show all figures on map</label><label for="constellation-search">Find a constellation</label><input id="constellation-search" type="search" placeholder="Cancer, Orion, ..."></div>':'')+'<div class="layer-items'+(g.name==='Constellations'?' constellation-items':'')+'">'+g.items.map(o=>'<label class="layer-item"><input type="checkbox" data-layer="'+o.id+'" '+(o.checked?'checked':'')+'><span class="layer-dot" style="background:'+o.color+'"></span><span>'+o.name+'</span></label>').join('')+'</div></div>').join('');
  layerHistory=Array.from(document.querySelectorAll('[data-layer]:checked')).filter(el=>el.dataset.layer.startsWith('body-')).map(el=>el.dataset.layer);
  focusLayer='body-'+selected;
  document.querySelectorAll('[data-layer]').forEach(el=>el.addEventListener('change',handleSkyLayerChange));
+ ['moon-constellation','all-constellations'].forEach(id=>$(id).addEventListener('change',drawSkyMap));
+ $('constellation-search').addEventListener('input',e=>{const q=e.currentTarget.value.toLowerCase().trim();document.querySelectorAll('.constellation-items .layer-item').forEach(row=>{row.hidden=!row.textContent.toLowerCase().includes(q)});});
 }
 function drawSkyMap(){
  const svg=$('skymap'),cx=350,cy=265,R=205,s=state(),lst=localSidereal(s);
@@ -63,12 +51,53 @@ function drawSkyMap(){
  let count=0;
  const place=(ra,dec,name,color,kind='object')=>{const pos=horizontal(ra,dec,s,lst);if(pos.alt<0)return null;const [x,y]=project(pos.alt,pos.az);count++;return {x,y,pos,name,color,kind}};
  const visible=[];
- bodies.forEach((b,i)=>{if(!document.querySelector('[data-layer="body-'+i+'"]')?.checked)return;const eq=SkyCalc.equator(b.name,s),p=place(eq.ra,eq.dec,b.name,b.color,'planet');if(p)visible.push(p)});
+ const selectedMoon=document.querySelector('[data-layer="body-1"]')?.checked;
+ const moonEq=SkyCalc.equator('Moon',s),moonRegion=Astronomy.Constellation(moonEq.ra,moonEq.dec),moonShown=selectedMoon&&$('moon-constellation').checked;
+ const moonFigure=moonShown?skyConstellations.find(c=>c.symbol===moonRegion.symbol):null;
+ const moonPos=SkyCalc.position(bodies[1],s);
+ const allFigures=$('all-constellations').checked;
+ const moonCaption=moonShown?'Moon · '+moonRegion.name+(moonPos.alt<0?' (below horizon)':''):'';
+ if($('moon-region').textContent!==moonCaption)$('moon-region').textContent=moonCaption;
+ bodies.forEach((b,i)=>{if(!document.querySelector('[data-layer="body-'+i+'"]')?.checked)return;const eq=SkyCalc.equator(b.name,s),p=place(eq.ra,eq.dec,i===1&&moonShown?'Moon · '+moonRegion.name:b.name,b.color,'planet');if(p)visible.push(p)});
  deepObjects.forEach(o=>{if(!document.querySelector('[data-layer="'+o.id+'"]')?.checked)return;const p=place(o.ra,o.dec,o.name,o.color,o.group,o.id);if(p)visible.push(p)});
  customTargets.forEach(o=>{const id='custom-'+o.id;if(!document.querySelector('[data-layer="'+id+'"]')?.checked)return;const p=place(o.ra,o.dec,o.name,o.color,o.group,id);if(p)visible.push(p)});
- skyConstellations.forEach(c=>{if(!document.querySelector('[data-layer="const-'+c.id+'"]')?.checked)return;const pts=c.stars.map(([ra,dec])=>place(ra,dec,'',c.color,'star','const-'+c.id));c.edges.forEach(([a,b])=>{if(!pts[a]||!pts[b])return;out+='<line class="constellation-line" x1="'+pts[a].x+'" y1="'+pts[a].y+'" x2="'+pts[b].x+'" y2="'+pts[b].y+'" stroke="'+c.color+'"/>'});pts.forEach(p=>{if(p)visible.push(p)})});
+ // The all-figure and Moon overlays are map-only: checked individual figures
+ // still drive the daily arcs, focus, and reports. Prioritize prominent labels.
+ const figureLabels=[],figurePoints=[],labelAnchors=[],posCache=new Map();
+ const cachedHorizontal=(ra,dec)=>{const key=ra+','+dec;if(!posCache.has(key))posCache.set(key,horizontal(ra,dec,s));return posCache.get(key)};
+ let figureCount=0;
+ for(const c of skyConstellations){
+  const checked=document.querySelector('[data-layer="const-'+c.id+'"]')?.checked,moonHighlight=moonFigure?.id===c.id;
+  if(!checked&&!allFigures&&!moonHighlight)continue;
+  const emphasized=checked||moonHighlight,color=moonHighlight?'#9ce4bf':c.color,opacity=emphasized?.92:.42;
+  const visiblePts=c.stars.map(([ra,dec])=>cachedHorizontal(ra,dec)).filter(p=>p.alt>=0).map(p=>project(p.alt,p.az));
+  let drawn=false;
+  for(const [a,b] of c.edges){
+   for(const segment of SkyFigures.visibleSegments(c.stars[a],c.stars[b],cachedHorizontal)){
+    const path=segment.map(p=>project(p.alt,p.az).map(v=>v.toFixed(2)).join(',')).join(' ');
+    out+='<polyline class="constellation-line'+(moonHighlight?' moon-figure':'')+'" data-constellation="'+c.symbol+'" points="'+path+'" stroke="'+color+'" style="opacity:'+opacity+'"><title>'+c.officialName+' · traditional star figure</title></polyline>';
+    drawn=true;
+   }
+  }
+  for(const [x,y] of visiblePts)figurePoints.push('<circle class="constellation-star" cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+(emphasized?2.35:1.25)+'" fill="'+color+'" opacity="'+opacity+'"/>');
+  if(drawn||visiblePts.length)figureCount++;
+  if(visiblePts.length){
+   const center=SkyFigures.representative(c),pos=cachedHorizontal(center.ra,center.dec);
+   let [x,y]=pos.alt>=0?project(pos.alt,pos.az):[visiblePts.reduce((n,p)=>n+p[0],0)/visiblePts.length,visiblePts.reduce((n,p)=>n+p[1],0)/visiblePts.length];
+   figureLabels.push({x,y:y-9,text:c.officialName,color,emphasized,moonHighlight});
+  }
+ }
+ out+=figurePoints.join('');
+ // Draw a label for selected/Moon figures even if crowded; background labels
+ // yield to prominent ones and nearby labels. Body labels are drawn last.
+ figureLabels.sort((a,b)=>Number(b.moonHighlight)-Number(a.moonHighlight)||Number(b.emphasized)-Number(a.emphasized));
+ for(const p of figureLabels){
+  if(!p.emphasized&&labelAnchors.some(q=>Math.abs(q.x-p.x)<Math.max(45,(q.text.length+p.text.length)*2.5)&&Math.abs(q.y-p.y)<15))continue;
+  labelAnchors.push(p);
+  out+='<text class="constellation-label'+(p.emphasized?' emphasized':'')+'" text-anchor="middle" x="'+p.x.toFixed(2)+'" y="'+p.y.toFixed(2)+'" fill="'+p.color+'">'+p.text+'</text>';
+ }
  visible.forEach((p,i)=>{if(p.id===focusLayer)out+='<circle cx="'+p.x+'" cy="'+p.y+'" r="12" fill="none" stroke="#fff" stroke-width="1.5" opacity=".9"/>';const rr=p.kind==='planet'?5:p.kind==='star'?2.6:p.kind==='Galaxies'?4.5:p.kind==='Nebulae'?4.5:6;out+='<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(rr+5)+'" fill="'+p.color+'" opacity=".10"/><circle cx="'+p.x+'" cy="'+p.y+'" r="'+rr+'" fill="'+p.color+'" stroke="#07101b" stroke-width="1.5"/>';if(p.name){const anchor=p.x>cx+90?'end':'start',dx=anchor==='end'?-8:8;out+='<text class="sky-label" text-anchor="'+anchor+'" x="'+(p.x+dx)+'" y="'+(p.y-7-(i%2)*11)+'" fill="'+p.color+'">'+p.name+'</text>'}});
- $('skymap').innerHTML=out;$('map-count').textContent=count+' visible above horizon';$('map-status').textContent=(s.lat<0?'Facing north · east right':'Facing south · east left')+' · LST '+fmt(lst)+' · '+fmt(s.h)+' local';$('skymap').setAttribute('aria-label',s.lat<0?'North-facing sky map; east is on the right':'South-facing sky map; east is on the left');
+ $('skymap').innerHTML=out;$('map-count').textContent=count+' selected objects above horizon · '+figureCount+' visible figures';$('map-status').textContent=(s.lat<0?'Facing north · east right':'Facing south · east left')+' · LST '+fmt(lst)+' · '+fmt(s.h)+' local';$('skymap').setAttribute('aria-label',s.lat<0?'North-facing sky map; east is on the right':'South-facing sky map; east is on the left');
 }
 
 const bodies=[{name:'Sun',color:'#edca8e'},{name:'Moon',color:'#c6d5ea'},{name:'Mercury',color:'#b8c0cc'},{name:'Venus',color:'#f3d28b'},{name:'Mars',color:'#ef927f'},{name:'Jupiter',color:'#dfb38c'},{name:'Saturn',color:'#b7b0df'},{name:'Uranus',color:'#82ded8'},{name:'Neptune',color:'#718af4'}];
@@ -83,8 +112,7 @@ function getLayerObject(id){
  const personal=customTargets.find(o=>'custom-'+o.id===id);if(personal)return personal;
  if(id.startsWith('const-')){
   const c=skyConstellations.find(q=>q.id===id.slice(6));if(!c)return null;
-  const si=c.stars.reduce((n,q)=>n+Math.sin(q[0]*Math.PI/12),0),co=c.stars.reduce((n,q)=>n+Math.cos(q[0]*Math.PI/12),0);
-  return {name:c.name,color:c.color,ra:(Math.atan2(si,co)*12/Math.PI+24)%24,dec:c.stars.reduce((n,q)=>n+q[1],0)/c.stars.length,group:'Constellations'};
+  return {name:c.name,color:c.color,...SkyFigures.representative(c),group:'Constellations'};
  }
  return null;
 }
@@ -149,7 +177,7 @@ function reportTargets(){
   if(id.startsWith('body-')){const item=bodies[Number(id.slice(5))];return item?{id,name:item.name,color:item.color,kind:'body',item}:null}
   const deep=deepObjects.find(o=>o.id===id);if(deep)return {id,name:deep.name,color:deep.color,kind:'fixed',ra:deep.ra,dec:deep.dec};
   const personal=customTargets.find(o=>'custom-'+o.id===id);if(personal)return {id,name:personal.name,color:personal.color,kind:'fixed',ra:personal.ra,dec:personal.dec};
-  if(id.startsWith('const-')){const c=skyConstellations.find(q=>'const-'+q.id===id);if(c){const si=c.stars.reduce((n,q)=>n+Math.sin(q[0]*Math.PI/12),0),co=c.stars.reduce((n,q)=>n+Math.cos(q[0]*Math.PI/12),0);return {id,name:c.name,color:c.color,kind:'fixed',ra:(Math.atan2(si,co)*12/Math.PI+24)%24,dec:c.stars.reduce((n,q)=>n+q[1],0)/c.stars.length}}}
+  if(id.startsWith('const-')){const c=skyConstellations.find(q=>'const-'+q.id===id);if(c){return {id,name:c.name,color:c.color,kind:'fixed',...SkyFigures.representative(c)}}}
   return null;
  }).filter(Boolean);
 }
@@ -221,6 +249,7 @@ function preparePrintReport(){
  window.print();
 }
 function render(){let s=state(),b=getLayerObject(focusLayer)||bodies[selected],m=(focusLayer&&!focusLayer.startsWith('body-'))?modelAtFixedCoordinates(b,s):model(b,s),sun=model(bodies[0],s),a=altitude(s.h,m,s);$('clock').textContent=fmt(s.h);$('tz').textContent=`UTC${s.z>=0?'+':''}${s.z}`;$('selected').textContent=b.name;$('skytitle').textContent=b.name+'’s daily arc';const orb=$('orb');orb.dataset.orb=b.group==='Galaxies'||b.group==='Milky Way center'?'galaxy':b.group==='Nebulae'?'nebula':b.group==='Constellations'?'constellation':b.group==='Personal fixed points'?'custom':b.name.toLowerCase();orb.style.boxShadow='0 0 32px '+(b.color||'#edca8e')+'66';orb.style.background=b.group==='Personal fixed points'?'radial-gradient(circle at 30% 28%,#fff 0 6%,'+b.color+' 27%,#0a1220 80%)':'';$('status').textContent=(a>=0?'Above your horizon':'Below your horizon')+' · '+SkyCalc.constellation(b,s);$('alt').textContent=a.toFixed(1)+'°';$('total').textContent=m.total===24?'24h':dur(m.total);let delta=((m.tr-s.h)%24+24)%24;$('countdown').textContent=dur(delta);$('until').textContent='until next highest point';$('rise').textContent=m.total===24?'Always above':m.total===0?'Does not rise':(m.rise===null?'No rise today':fmt(m.rise));$('set').textContent=m.total===24?'Does not set':m.total===0?'Always below':(m.set===null?'No set today':fmt(m.set));$('transit').textContent=fmt(m.tr);$('journey').textContent=m.total===24?'Above the horizon throughout this modeled day. A long northern journey.':m.total===0?'This object stays below your horizon throughout this modeled day.':`Highest altitude: ${altitude(m.tr,m,s).toFixed(1)}°. Rise/set use the geometric center at the horizon; atmospheric refraction is excluded.`;
+if(b.group==='Constellations')$('journey').textContent+=' This arc uses a representative direction, not the entire constellation region.';
 if(b.group==='Personal fixed points')$('journey').textContent+=' Fixed sky coordinates · RA '+b.ra.toFixed(4)+' h · Dec '+(b.dec>=0?'+':'')+b.dec.toFixed(2)+'°.';
 let x=h=>60+h/24*790,y=a=>285-a/90*220;let svg=`<defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="${b.color}" stop-opacity=".20"/><stop offset="1" stop-color="${b.color}" stop-opacity="0"/></linearGradient></defs>`;
 for(let i=0;i<72;i++){let h=i/3,sa=altitude(h,sun,s);if($('daylight').checked&&sa>-18)svg+=`<rect x="${x(h)}" y="35" width="11.1" height="250" fill="${sa>0?'#edca8e':'#9e96d7'}" opacity="${sa>0?.055:.03}"/>`;}
@@ -245,7 +274,7 @@ const lstNow=localSidereal(s);
 function fixedArc(ra,dec,name,color){overlayArc(name,color,hh=>{return horizontal(ra,dec,{...s,h:hh}).alt;});}
 deepObjects.forEach(o=>{const layer=document.querySelector('[data-layer="'+o.id+'"]');if(layer&&layer.checked&&focusLayer!==o.id)fixedArc(o.ra,o.dec,o.name,o.color);});
 customTargets.forEach(o=>{const id='custom-'+o.id,layer=document.querySelector('[data-layer="'+id+'"]');if(layer&&layer.checked&&focusLayer!==id)fixedArc(o.ra,o.dec,o.name,o.color);});
-skyConstellations.forEach(c=>{const layer=document.querySelector('[data-layer="const-'+c.id+'"]');if(!layer||!layer.checked||focusLayer==='const-'+c.id)return;const si=c.stars.reduce((n,q)=>n+Math.sin(q[0]*Math.PI/12),0),co=c.stars.reduce((n,q)=>n+Math.cos(q[0]*Math.PI/12),0),ra=(Math.atan2(si,co)*12/Math.PI+24)%24,dec=c.stars.reduce((n,q)=>n+q[1],0)/c.stars.length;fixedArc(ra,dec,c.name,c.color);});
+skyConstellations.forEach(c=>{const layer=document.querySelector('[data-layer="const-'+c.id+'"]');if(!layer||!layer.checked||focusLayer==='const-'+c.id)return;const {ra,dec}=SkyFigures.representative(c);fixedArc(ra,dec,c.name,c.color);});
 svg+='<path d="'+p+'" fill="none" stroke="'+b.color+'" stroke-width="2.8"/><line x1="'+x(s.h)+'" x2="'+x(s.h)+'" y1="35" y2="298" stroke="#b6c5da" stroke-dasharray="3 5" opacity=".4"/>';
 if(overlayCount)svg+='<text x="72" y="50" fill="#aab9ce" font-size="10" letter-spacing="1">CHECKED LAYER ARCS · DASHED</text>';
 if(a>=0)svg+='<circle cx="'+x(s.h)+'" cy="'+y(a)+'" r="18" fill="'+b.color+'" opacity=".09"/><circle cx="'+x(s.h)+'" cy="'+y(a)+'" r="6" fill="'+b.color+'"/><text x="'+Math.min(780,Math.max(70,x(s.h)+15))+'" y="'+(y(a)-13)+'" fill="'+b.color+'" font-size="13">'+b.name+' · '+a.toFixed(0)+'°</text>';
