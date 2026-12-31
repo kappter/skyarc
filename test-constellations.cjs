@@ -1,0 +1,30 @@
+const assert=require('node:assert/strict');
+const F=require('./constellations.js'),S=require('./sky-calculations.js'),A=require('./astronomy.browser.min.js');
+const figures=F.figures;
+assert.equal(figures.length,88);
+assert.equal(new Set(figures.map(c=>c.id)).size,88);
+assert.equal(new Set(figures.map(c=>c.symbol)).size,88);
+const zodiac=['Ari','Tau','Gem','Cnc','Leo','Vir','Lib','Sco','Oph','Sgr','Cap','Aqr','Psc'];
+for(const symbol of zodiac)assert(figures.some(c=>c.symbol===symbol),symbol);
+for(const c of figures){
+ assert(c.edges.length>0,c.name);
+ for(const [ra,dec] of c.stars)assert(ra>=0&&ra<24&&dec>=-90&&dec<=90,c.name);
+ for(const [a,b] of c.edges)assert(a!==b&&a>=0&&b>=0&&a<c.stars.length&&b<c.stars.length,c.name);
+ const {ra,dec}=F.representative(c);assert(ra>=0&&ra<24&&dec>=-90&&dec<=90);
+}
+assert.equal(figures.find(c=>c.symbol==='Ser').centers.length,2);
+const cancer=figures.find(c=>c.symbol==='Cnc');
+assert.equal(cancer.officialName,'Cancer');assert.equal(cancer.stars.length,5);assert.equal(cancer.edges.length,4);
+const jan={date:'2026-12-25',h:22,z:-7,lat:40.76,lon:-111.89};
+const e=S.equator('Moon',jan),region=A.Constellation(e.ra,e.dec);
+assert.equal(region.symbol,'Cnc');
+const moon=S.position({name:'Moon'},jan);assert(moon.alt>0);
+const parts=cancer.edges.flatMap(([a,b])=>F.visibleSegments(cancer.stars[a],cancer.stars[b],(ra,dec)=>S.fixed(ra,dec,jan)));
+assert(parts.length>0);
+assert(parts.flat().every(p=>Number.isFinite(p.alt)&&Number.isFinite(p.az)&&p.alt>=0&&p.az>=0&&p.az<360));
+const across=F.samples([23.8,20],[.2,20]);assert(across.every(([ra])=>ra>23.7||ra<.3),'RA wrap');
+const clipped=F.visibleSegments([1,0],[2,0],(ra,dec)=>({alt:(ra-1.5)*10,az:((350+ra*10)%360+360)%360}));
+assert(clipped.length>0&&Math.abs(clipped[0][0].alt)<1e-9);
+assert(clipped.flat().every(p=>p.alt>=0));
+const hidden=F.visibleSegments([1,0],[2,0],()=>({alt:-10,az:90}));assert.equal(hidden.length,0);
+console.log('Passed: all 88 constellations including 13 ecliptic regions, Cancer data, actual Moon in Cancer above Salt Lake City horizon Dec 25 2026 22:00 MST, valid lines, horizon clipping, and RA wrap.');
